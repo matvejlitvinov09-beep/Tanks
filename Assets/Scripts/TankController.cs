@@ -26,6 +26,7 @@ public class TankController : MonoBehaviour
     private float currentMoveInput;
     private float currentTurnInput;
     private Vector3 previousMousePosition;
+    private bool wasMoving;
 
     private void Awake()
     {
@@ -90,15 +91,29 @@ public class TankController : MonoBehaviour
         Vector3 moveDirection =
             nextRotation * Vector3.forward;
 
+        float speedMultiplier = currentMoveInput < 0f ? 0.6f : 1f;
+
         Vector3 nextPosition =
             tankRigidbody.position +
             moveDirection *
             currentMoveInput *
             moveSpeed *
+            speedMultiplier *
             Time.fixedDeltaTime;
 
         tankRigidbody.MoveRotation(nextRotation);
         tankRigidbody.MovePosition(nextPosition);
+
+        bool isMoving = Mathf.Abs(currentMoveInput) > 0.05f;
+        if (isMoving && !wasMoving)
+        {
+            Debug.Log("Танк начал движение");
+        }
+        else if (!isMoving && wasMoving)
+        {
+            Debug.Log("Танк остановился");
+        }
+        wasMoving = isMoving;
     }
 
     private void ReadMovementInput()
